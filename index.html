@@ -4,36 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0f">
-<title>KVD Instant Strobe</title>
+<title>KVD Strobe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23f5a524'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#0a0b0f; --card:#13151b; --card2:#181b22; --line:#23262f; --text:#eef0f5; --muted:#8a91a3;
-  --accent:#f5a524; --blue:#3b82f6; --green:#34d399; --red:#ef4444; --warn:#fbbf24; --r:16px;
+  --accent:#f5a524; --blue:#3b82f6; --green:#34d399; --red:#ef4444; --warn:#fbbf24; --r:18px;
 }
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{color-scheme:dark}
 body{margin:0;background:radial-gradient(1100px 480px at 50% -8%,#1b1f2b 0%,var(--bg) 62%) no-repeat,var(--bg);
-  color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh}
 button,input{font-family:inherit}
-.app{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(132px + env(safe-area-inset-bottom))}
+.app{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(76px + env(safe-area-inset-bottom))}
 
 /* header */
-.top h1{font-size:20px;margin:0;letter-spacing:.01em}
-.ver{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:3px}
-.status{margin:4px 0 14px;font-size:13px;color:var(--muted);min-height:18px}
-.status[data-kind=ok]{color:var(--green)}
-.status[data-kind=warn]{color:var(--warn)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top h1{font-size:17px;margin:0;letter-spacing:.01em}
+.ver{font-size:10px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.menu-wrap{position:relative}
+.icon-btn{appearance:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.icon-btn[aria-expanded=true]{background:#232733}
 .notice{background:#2a2110;border:1px solid #5a4514;color:#fde7a8;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
 
 /* cards */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
-.card h2,details.card>summary{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:600}
-details.card>summary{margin:0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
-details.card>summary::-webkit-details-marker{display:none}
-details.card>summary::after{content:"▾";transition:transform .2s}
-details.card[open]>summary{margin-bottom:14px}
-details.card[open]>summary::after{transform:rotate(180deg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
 
 /* buttons */
@@ -41,66 +37,68 @@ details.card[open]>summary::after{transform:rotate(180deg)}
   color:var(--text);background:#232733;cursor:pointer;touch-action:manipulation;transition:transform .08s,background .15s,opacity .15s}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,.seg button:focus-visible,.chip button:focus-visible,summary:focus-visible,.text:focus-visible,.num:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.icon-btn:focus-visible,.seg button:focus-visible,.chip button:focus-visible,.text:focus-visible,.num:focus-visible,.linkchip:focus-visible,.strobe-toggle:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn.primary{background:var(--blue);color:#fff}
 .btn.ghost{background:transparent;border-color:#303544}
 .btn.sm{min-height:38px;font-size:13px;padding:8px 12px}
-.btn.block{width:100%;margin-top:10px}
-
-/* bulbs */
-.bulbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:340px){.bulbs{grid-template-columns:1fr}}
-.bulb{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.bulb-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.dot{width:10px;height:10px;border-radius:50%;background:#444a58;flex:none}
-.bulb[data-state=connecting] .dot{background:var(--warn);animation:blink 1.2s ease-in-out infinite}
-.bulb[data-state=connected] .dot{background:var(--green);box-shadow:0 0 10px #34d39966}
-.bulb[data-state=lost] .dot{background:var(--red)}
-.bulb-name{font-weight:650;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bulb-sub{font-size:12px;color:var(--muted);margin-bottom:8px}
-.bulb-actions{display:flex;flex-direction:column;gap:6px;margin-top:auto}
-@keyframes blink{50%{opacity:.35}}
+.btn.block{width:100%;margin-top:12px}
 
 /* fields & sliders */
-.field+.field{margin-top:14px}
+.field+.field{margin-top:18px}
 .field-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.field-head label{font-weight:600;font-size:14px}
+.field-head label{font-weight:600;font-size:15px}
+.vt{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--text)}
 .val{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
 .num{width:72px;text-align:right;background:#0e1014;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 8px;font-size:14px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
-.range{-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:2px 0 0;background:transparent;cursor:pointer;display:block}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:0}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:2px 0 0;background:transparent;cursor:pointer;display:block}
 .range:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
-.range::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--fill,var(--accent)) var(--p,0%),#272b36 var(--p,0%))}
-.range::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--fill,var(--accent)) var(--p,0%),#272b36 var(--p,0%))}
-.range::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 8px #0009}
-.range::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 8px #0009}
+.range::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--fill,var(--accent)) var(--p,0%),#272b36 var(--p,0%))}
+.range::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--fill,var(--accent)) var(--p,0%),#272b36 var(--p,0%))}
+.range::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 8px #0009}
+.range::-moz-range-thumb{box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 8px #0009}
 .range.warm::-webkit-slider-runnable-track{background:linear-gradient(90deg,#f3f6ff,#ffe6bd 50%,#ffb02e)}
 .range.warm::-moz-range-track{background:linear-gradient(90deg,#f3f6ff,#ffe6bd 50%,#ffb02e)}
 .range.bright{--fill:#e9ecf3}
+
+/* strobe toggle */
+.strobe-toggle{appearance:none;width:100%;min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;border-radius:20px;
+  border:1px solid #303544;background:#1a1d25;color:var(--text);cursor:pointer;touch-action:manipulation;transition:background .2s,border-color .2s,opacity .2s}
+.strobe-toggle[data-ready=false]{opacity:.6}
+.st-label{font-size:20px;font-weight:750;letter-spacing:.02em}
+.st-right{display:flex;align-items:center;gap:12px}
+.st-state{font-size:14px;font-weight:700;color:var(--muted);min-width:28px;text-align:right}
+.st-switch{position:relative;width:60px;height:34px;border-radius:99px;background:#2e3340;transition:background .2s;flex:none}
+.st-switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.strobe-toggle[aria-pressed=true]{background:#2b2108;border-color:#7a5a12;animation:breathe 1.8s ease-in-out infinite}
+.strobe-toggle[aria-pressed=true] .st-state{color:var(--accent)}
+.strobe-toggle[aria-pressed=true] .st-switch{background:var(--accent)}
+.strobe-toggle[aria-pressed=true] .st-switch::after{transform:translateX(26px)}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 #f5a52455}50%{box-shadow:0 0 0 8px #f5a52400}}
+.strobe-info{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.strobe-card .field{margin-top:18px}
 
 /* segmented control */
 .seg{display:flex;background:#0e1014;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:650;font-size:13px;cursor:pointer;touch-action:manipulation}
 .seg button[aria-pressed=true]{background:#2a2f3c;color:var(--text);box-shadow:0 1px 3px #0006}
-.card .seg{margin-bottom:2px}
-.card .field{margin-top:14px}
-.card .seg+.hint+.field{margin-top:16px}
 
-/* presets */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{display:flex;border:1px solid #303544;border-radius:99px;overflow:hidden;background:var(--card2)}
+/* settings dropdown */
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:min(92vw,360px);max-height:min(78vh,680px);overflow:auto;background:var(--card2);
+  border:1px solid #2c303c;border-radius:16px;padding:6px 14px 14px;box-shadow:0 18px 50px #000b;z-index:30}
+.m-sec{padding:12px 0;border-bottom:1px solid var(--line)}
+.m-sec:last-child{border-bottom:0;padding-bottom:0}
+.m-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{display:flex;border:1px solid #303544;border-radius:99px;overflow:hidden;background:var(--card)}
 .chip button{border:0;background:transparent;color:var(--text);cursor:pointer;font-size:13px;font-weight:600;padding:8px 12px;min-height:36px}
 .chip .chip-del{color:var(--muted);padding:8px 11px 8px 4px;font-size:16px;line-height:1}
 .chips .hint{margin:0}
 .preset-form{display:flex;gap:8px}
 .text{flex:1;min-width:0;background:#0e1014;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;font-size:14px}
-
-/* settings */
-.set-row{margin-top:16px}
-.set-row:first-child{margin-top:0}
-.set-row>.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
 .switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.switch-row label{font-weight:600;font-size:14px}
 .switch{position:relative;width:48px;height:28px;flex:none}
 .switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
 .switch span{position:absolute;inset:0;background:#2a2f3c;border-radius:99px;transition:background .15s}
@@ -108,201 +106,214 @@ details.card[open]>summary::after{transform:rotate(180deg)}
 .switch input:checked+span{background:var(--accent)}
 .switch input:checked+span::after{transform:translateX(20px)}
 .switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
-.log{background:#0b0c10;border:1px solid var(--line);border-radius:10px;padding:10px;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#9fe3c0;
-  max-height:180px;overflow:auto;white-space:pre-wrap;margin:0}
-.row{display:flex;gap:8px;margin-top:10px}
-.row .btn{flex:1}
+details.m-log summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between}
+details.m-log summary::-webkit-details-marker{display:none}
+details.m-log summary::after{content:"▾"}
+details.m-log[open] summary::after{content:"▴"}
+.log{background:#0b0c10;border:1px solid var(--line);border-radius:10px;padding:10px;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#9fe3c0;max-height:160px;overflow:auto;white-space:pre-wrap;margin:10px 0 8px}
 
-/* dock */
-.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(10,11,15,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5}
-.dock-inner{max-width:520px;margin:0 auto}
-.dock-info{font-size:12px;color:var(--muted);text-align:center;margin:0 0 8px;min-height:17px;font-variant-numeric:tabular-nums}
-.dock-btns{display:flex;gap:10px}
-.btn.go{flex:2;min-height:56px;font-size:16px;background:var(--accent);color:#1b1200;border-radius:14px}
-.btn.go.active{background:var(--red);color:#fff;animation:breathe 1.8s ease-in-out infinite}
-.btn.power{flex:1;min-height:56px;border-radius:14px;border-color:#303544;background:#171a22}
-@keyframes breathe{0%,100%{box-shadow:0 0 0 0 #ef444477}50%{box-shadow:0 0 0 9px #ef444400}}
+/* corner connection chip + popover */
+.linkchip{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:6px;
+  background:#101218;border:1px solid var(--line);border-radius:99px;padding:5px 9px 5px 6px;color:var(--muted);font-size:11px;cursor:pointer;touch-action:manipulation}
+.ld{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;background:#262a35;color:#8a91a3;border:1.5px solid transparent}
+.ld[data-state=connected]{background:#113a29;color:var(--green);border-color:var(--green)}
+.ld[data-state=connecting]{border-color:var(--warn);color:var(--warn);animation:blink 1.2s ease-in-out infinite}
+.ld[data-state=lost]{border-color:var(--red);color:var(--red)}
+.chip-text{padding-right:2px;white-space:nowrap}
+.linkpop{position:fixed;left:12px;bottom:calc(56px + env(safe-area-inset-bottom));width:min(92vw,330px);background:var(--card2);border:1px solid #2c303c;border-radius:16px;
+  padding:14px;box-shadow:0 18px 50px #000b;z-index:25}
+.pop-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650;margin-bottom:10px}
+.bulb-row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.bulb-row+.bulb-row{border-top:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:#444a58;flex:none}
+.bulb-row[data-state=connecting] .dot{background:var(--warn);animation:blink 1.2s ease-in-out infinite}
+.bulb-row[data-state=connected] .dot{background:var(--green);box-shadow:0 0 10px #34d39966}
+.bulb-row[data-state=lost] .dot{background:var(--red)}
+.br-main{flex:1;min-width:0}
+.br-main b{display:block;font-size:14px}
+.br-sub{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-actions{display:flex;flex-direction:column;gap:6px}
+@keyframes blink{50%{opacity:.35}}
 
-/* dialog + toast */
+/* sheets, dialogs, toast */
 dialog{background:var(--card2);color:var(--text);border:1px solid #2c303c;border-radius:18px;max-width:380px;width:calc(100% - 32px);padding:22px}
 dialog::backdrop{background:#000b}
-dialog h3{margin:0 0 8px;font-size:18px}
-dialog p{margin:0 0 18px;color:#c4c9d6;font-size:14px}
+dialog h3{margin:0;font-size:18px}
+dialog p{margin:8px 0 18px;color:#c4c9d6;font-size:14px}
 dialog form{display:flex;gap:10px}
-dialog .btn{flex:1}
-.toast{position:fixed;left:50%;bottom:calc(124px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#262a36;border:1px solid #363b4a;color:var(--text);
-  padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9;max-width:90vw;text-align:center}
+dialog form .btn{flex:1}
+dialog.sheet{margin:auto auto 0 auto;max-width:520px;width:100%;border-radius:22px 22px 0 0;border-bottom:0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));animation:slideup .22s ease-out}
+dialog.sheet .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+dialog.sheet .field{margin-top:18px}
+dialog.sheet .seg+.hint{margin-bottom:0}
+@keyframes slideup{from{transform:translateY(30px);opacity:0}}
+@media (min-width:600px){dialog.sheet{margin:auto;border-radius:22px;border-bottom:1px solid #2c303c}}
+.toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#262a36;border:1px solid #363b4a;color:var(--text);
+  padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="app">
+<div class="app">
   <header class="top">
-    <h1>KVD Instant Strobe <span class="ver">v10</span></h1>
-    <p id="status" class="status" role="status" aria-live="polite">Ready. Connect your bulbs to begin.</p>
+    <h1>KVD Strobe <span class="ver">v11</span></h1>
+    <div class="menu-wrap">
+      <button id="menuBtn" class="icon-btn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+      <div id="menu" class="menu" hidden>
+        <div class="m-sec">
+          <div class="m-title">Presets</div>
+          <div id="presetList" class="chips"></div>
+          <form id="presetForm" class="preset-form">
+            <input id="presetName" class="text" type="text" maxlength="24" placeholder="Name this setup" aria-label="Preset name" autocomplete="off">
+            <button class="btn sm" type="submit">Save</button>
+          </form>
+        </div>
+        <div class="m-sec">
+          <div class="m-title">Channel order</div>
+          <div class="seg" data-key="order" role="group" aria-label="Channel order">
+            <button type="button" data-v="wy">White → Yellow</button>
+            <button type="button" data-v="yw">Yellow → White</button>
+          </div>
+          <p class="hint">Flip this if White and Yellow look reversed on your bulbs.</p>
+        </div>
+        <div class="m-sec">
+          <div class="m-title">Write mode</div>
+          <div class="seg" data-key="writeMode" role="group" aria-label="Write mode">
+            <button type="button" data-v="fast">Fast</button>
+            <button type="button" data-v="safe">Reliable</button>
+          </div>
+          <p class="hint">Fast is the quickest strobe. Reliable waits for the bulb to confirm every command, so it's slower but safest if flashes get skipped.</p>
+        </div>
+        <div class="m-sec switch-row">
+          <label for="keepAwake">Keep screen awake</label>
+          <span class="switch"><input type="checkbox" id="keepAwake"><span></span></span>
+        </div>
+        <div class="m-sec">
+          <div class="switch-row">
+            <label for="tapToPair">Open the bulb picker on first tap</label>
+            <span class="switch"><input type="checkbox" id="tapToPair"><span></span></span>
+          </div>
+          <p class="hint">Browsers only allow pairing after a tap. With this on, your first tap anywhere opens the picker whenever a headlight isn't paired yet.</p>
+        </div>
+        <div class="m-sec">
+          <label class="m-title" for="prefix" style="display:block">Bulb name starts with</label>
+          <input id="prefix" class="text" type="text" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <p class="hint">Leave empty to list every nearby Bluetooth device.</p>
+        </div>
+        <div class="m-sec">
+          <details class="m-log">
+            <summary>Activity log</summary>
+            <pre id="log" class="log">Nothing yet.</pre>
+            <button id="copyLog" class="btn ghost sm" type="button">Copy log</button>
+          </details>
+        </div>
+        <div class="m-sec">
+          <button id="resetBtn" class="btn ghost sm" type="button">Reset settings to defaults</button>
+          <p class="hint">Keyboard: Space starts or stops the strobe, Esc stops it.</p>
+        </div>
+      </div>
+    </div>
   </header>
 
   <div id="unsupported" class="notice" hidden></div>
 
-  <section class="card" aria-labelledby="h-bulbs">
-    <h2 id="h-bulbs">Bulbs</h2>
-    <div class="bulbs">
-      <div class="bulb" data-side="left" data-state="idle">
-        <div class="bulb-head"><span class="dot"></span>Left</div>
-        <div class="bulb-name">Not connected</div>
-        <div class="bulb-sub">Tap Connect to pair</div>
-        <div class="bulb-actions">
-          <button class="btn primary sm act-main" data-action="connect">Connect</button>
-          <button class="btn ghost sm act-alt" data-action="disconnect" hidden>Forget</button>
-        </div>
+  <main>
+    <section class="card" aria-label="Light">
+      <div class="field" data-key="warmth">
+        <div class="field-head"><label for="warmth">Color</label><span class="vt"></span></div>
+        <input class="range warm" id="warmth" type="range" min="0" max="100" step="1">
+        <div class="ends"><span>White</span><span>Yellow</span></div>
       </div>
-      <div class="bulb" data-side="right" data-state="idle">
-        <div class="bulb-head"><span class="dot"></span>Right</div>
-        <div class="bulb-name">Not connected</div>
-        <div class="bulb-sub">Tap Connect to pair</div>
-        <div class="bulb-actions">
-          <button class="btn primary sm act-main" data-action="connect">Connect</button>
-          <button class="btn ghost sm act-alt" data-action="disconnect" hidden>Forget</button>
-        </div>
+      <div class="field" data-key="brightness">
+        <div class="field-head"><label for="brightness">Brightness</label><span class="vt"></span></div>
+        <input class="range bright" id="brightness" type="range" min="0" max="100" step="1">
       </div>
-    </div>
-    <button id="swapBtn" class="btn ghost sm block">⇄ Swap left &amp; right</button>
-  </section>
+    </section>
 
-  <section class="card" aria-labelledby="h-light">
-    <h2 id="h-light">Light</h2>
-    <div class="field" data-key="warmth">
-      <div class="field-head">
-        <label for="warmth">Color</label>
-        <span class="val"><input class="num" id="warmth-n" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="Color, percent yellow">%</span>
+    <section class="card strobe-card" aria-label="Strobe">
+      <button id="strobeBtn" class="strobe-toggle" type="button" aria-pressed="false" data-ready="false">
+        <span class="st-label">Strobe</span>
+        <span class="st-right"><span class="st-state">OFF</span><span class="st-switch" aria-hidden="true"></span></span>
+      </button>
+      <p id="strobeInfo" class="strobe-info" hidden></p>
+      <div class="field" data-key="offMs">
+        <div class="field-head"><label for="offMs">Off time between flashes</label><span class="vt"></span></div>
+        <input class="range" id="offMs" type="range" min="0.05" max="5" step="0.05">
       </div>
-      <input class="range warm" id="warmth" type="range" min="0" max="100" step="1">
-      <div class="ends"><span>White</span><span>Yellow</span></div>
-    </div>
-    <div class="field" data-key="brightness">
-      <div class="field-head">
-        <label for="brightness">Brightness</label>
-        <span class="val"><input class="num" id="brightness-n" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="Brightness percent">%</span>
-      </div>
-      <input class="range bright" id="brightness" type="range" min="0" max="100" step="1">
-    </div>
-    <p class="hint" id="chanHint"></p>
-  </section>
+      <button id="optionsBtn" class="btn ghost sm block" type="button">Strobe options ›</button>
+    </section>
+  </main>
+</div>
 
-  <section class="card" aria-labelledby="h-strobe">
-    <h2 id="h-strobe">Strobe</h2>
-    <div class="seg" data-key="pattern" role="group" aria-label="Strobe pattern">
-      <button type="button" data-v="alternate">Alternate</button>
-      <button type="button" data-v="together">Together</button>
-      <button type="button" data-v="left">Left</button>
-      <button type="button" data-v="right">Right</button>
-    </div>
-    <p class="hint" id="patternHint"></p>
-
-    <div class="field" data-key="pulses">
-      <div class="field-head">
-        <label for="pulses">Pulses per burst</label>
-        <span class="val"><input class="num" id="pulses-n" type="number" min="1" max="12" step="1" inputmode="numeric" aria-label="Pulses per burst"></span>
-      </div>
-      <input class="range" id="pulses" type="range" min="1" max="12" step="1">
-    </div>
-    <div class="field" data-key="onMs">
-      <div class="field-head">
-        <label for="onMs">Flash ON</label>
-        <span class="val"><input class="num" id="onMs-n" type="number" min="0.05" max="5" step="0.05" inputmode="decimal" aria-label="Flash on duration in milliseconds">ms</span>
-      </div>
-      <input class="range" id="onMs" type="range" min="0.05" max="5" step="0.05">
-    </div>
-    <div class="field" data-key="offMs">
-      <div class="field-head">
-        <label for="offMs">OFF between pulses</label>
-        <span class="val"><input class="num" id="offMs-n" type="number" min="0.05" max="5" step="0.05" inputmode="decimal" aria-label="Off interval in milliseconds">ms</span>
-      </div>
-      <input class="range" id="offMs" type="range" min="0.05" max="5" step="0.05">
-    </div>
-    <div class="field" data-key="gapMs">
-      <div class="field-head">
-        <label for="gapMs">Pause between bursts</label>
-        <span class="val"><input class="num" id="gapMs-n" type="number" min="0" max="2000" step="10" inputmode="numeric" aria-label="Pause between bursts in milliseconds">ms</span>
-      </div>
-      <input class="range" id="gapMs" type="range" min="0" max="2000" step="10">
-    </div>
-    <p class="hint">Uses your Color and Brightness (at least 10% while strobing). Bluetooth can't switch faster than its connection interval, usually 7–50 ms, so very short times are best-effort. The readout above the Start button shows what you really get.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-presets">
-    <h2 id="h-presets">Presets</h2>
-    <div id="presetList" class="chips"></div>
-    <form id="presetForm" class="preset-form">
-      <input id="presetName" class="text" type="text" maxlength="24" placeholder="Name this setup" aria-label="Preset name" autocomplete="off">
-      <button class="btn sm" type="submit">Save</button>
-    </form>
-  </section>
-
-  <details class="card">
-    <summary>Settings</summary>
-    <div class="set-row">
-      <span class="lbl">Channel order</span>
-      <div class="seg" data-key="order" role="group" aria-label="Channel order">
-        <button type="button" data-v="wy">White → Yellow</button>
-        <button type="button" data-v="yw">Yellow → White</button>
-      </div>
-      <p class="hint">Flip this if the White and Yellow ends of the Color slider look reversed on your bulb.</p>
-    </div>
-    <div class="set-row">
-      <span class="lbl">Write mode</span>
-      <div class="seg" data-key="writeMode" role="group" aria-label="Write mode">
-        <button type="button" data-v="fast">Fast</button>
-        <button type="button" data-v="safe">Reliable</button>
-      </div>
-      <p class="hint">Fast keeps a few commands in flight for the quickest strobe. Reliable waits for the bulb to confirm each one: slower, but the safest if flashes get skipped.</p>
-    </div>
-    <div class="set-row">
-      <span class="lbl">When the strobe stops</span>
-      <div class="seg" data-key="afterStop" role="group" aria-label="After strobe stops">
-        <button type="button" data-v="on">Light stays on</button>
-        <button type="button" data-v="off">Light turns off</button>
-      </div>
-    </div>
-    <div class="set-row switch-row">
-      <label for="keepAwake" class="lbl" style="margin:0">Keep screen awake while connected</label>
-      <span class="switch"><input type="checkbox" id="keepAwake"><span></span></span>
-    </div>
-    <div class="set-row">
-      <label class="lbl" for="prefix">Bulb name starts with</label>
-      <input id="prefix" class="text" type="text" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <p class="hint">Only bulbs whose Bluetooth name starts with this are listed. Leave empty to see every nearby device.</p>
-    </div>
-    <div class="set-row">
-      <button id="resetBtn" class="btn ghost sm" type="button">Reset settings to defaults</button>
-      <p class="hint">Keyboard: Space starts or stops the strobe. Esc stops it and turns the light off.</p>
-    </div>
-  </details>
-
-  <details class="card">
-    <summary>Activity log</summary>
-    <pre id="log" class="log" aria-live="off">Nothing yet.</pre>
-    <div class="row"><button id="copyLog" class="btn ghost sm" type="button">Copy log</button></div>
-  </details>
-</main>
-
-<div class="dock">
-  <div class="dock-inner">
-    <p id="dockInfo" class="dock-info" aria-live="polite"></p>
-    <div class="dock-btns">
-      <button id="strobeBtn" class="btn go" type="button">▶ Start strobe</button>
-      <button id="powerBtn" class="btn power" type="button">Light on</button>
+<!-- tiny headlight status, bottom-left corner -->
+<button id="linkChip" class="linkchip" type="button" aria-expanded="false" aria-controls="linkPop" aria-label="Headlight connection">
+  <span class="ld" data-side="left" data-state="idle">L</span><span class="ld" data-side="right" data-state="idle">R</span><span id="chipText" class="chip-text"></span>
+</button>
+<div id="linkPop" class="linkpop" hidden>
+  <div class="pop-title">Headlights</div>
+  <div class="bulb-row" data-side="left" data-state="idle">
+    <span class="dot"></span>
+    <div class="br-main"><b>Left</b><span class="br-sub"></span></div>
+    <div class="br-actions">
+      <button class="btn sm primary act-main" type="button" data-action="pair">Pick bulb</button>
+      <button class="btn sm ghost act-alt" type="button" data-action="forget" hidden>Forget</button>
     </div>
   </div>
+  <div class="bulb-row" data-side="right" data-state="idle">
+    <span class="dot"></span>
+    <div class="br-main"><b>Right</b><span class="br-sub"></span></div>
+    <div class="br-actions">
+      <button class="btn sm primary act-main" type="button" data-action="pair">Pick bulb</button>
+      <button class="btn sm ghost act-alt" type="button" data-action="forget" hidden>Forget</button>
+    </div>
+  </div>
+  <button id="swapBtn" class="btn ghost sm block" type="button">⇄ Swap left &amp; right</button>
+  <p class="hint">Headlights reconnect on their own whenever your browser allows it.</p>
 </div>
+
+<!-- strobe options popup -->
+<dialog id="strobeSheet" class="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head"><h3 id="sheetTitle">Strobe options</h3><button id="sheetClose" class="btn sm" type="button">Done</button></div>
+  <div class="seg" data-key="pattern" role="group" aria-label="Strobe pattern">
+    <button type="button" data-v="alternate">Alternate</button>
+    <button type="button" data-v="together">Together</button>
+    <button type="button" data-v="left">Left</button>
+    <button type="button" data-v="right">Right</button>
+  </div>
+  <p class="hint" id="patternHint"></p>
+  <div class="field" data-key="pulses">
+    <div class="field-head">
+      <label for="pulses">Pulses per burst</label>
+      <span class="val"><input class="num" id="pulses-n" type="number" min="1" max="12" step="1" inputmode="numeric" aria-label="Pulses per burst"></span>
+    </div>
+    <input class="range" id="pulses" type="range" min="1" max="12" step="1">
+  </div>
+  <div class="field" data-key="onMs">
+    <div class="field-head">
+      <label for="onMs">Flash ON time</label>
+      <span class="val"><input class="num" id="onMs-n" type="number" min="0.05" max="5" step="0.05" inputmode="decimal" aria-label="Flash on time in milliseconds">ms</span>
+    </div>
+    <input class="range" id="onMs" type="range" min="0.05" max="5" step="0.05">
+  </div>
+  <div class="field" data-key="gapMs">
+    <div class="field-head">
+      <label for="gapMs">Pause between bursts</label>
+      <span class="val"><input class="num" id="gapMs-n" type="number" min="0" max="2000" step="10" inputmode="numeric" aria-label="Pause between bursts in milliseconds">ms</span>
+    </div>
+    <input class="range" id="gapMs" type="range" min="0" max="2000" step="10">
+  </div>
+  <p class="hint">Bluetooth can't switch faster than its connection interval, usually 7–50 ms, so very short times are best-effort. While the strobe runs, the readout under the Strobe button shows what you really get. Strobe uses at least 10% brightness.</p>
+</dialog>
 
 <dialog id="warnDlg" aria-labelledby="warnTitle">
   <h3 id="warnTitle">Before you strobe</h3>
-  <p>Flashing lights can trigger seizures in people with photosensitive epilepsy and can cause headaches or discomfort. Make sure everyone nearby is okay with it and avoid pointing the bulbs at faces. You can stop at any time with the Stop button.</p>
+  <p>Flashing lights can trigger seizures in people with photosensitive epilepsy and can cause headaches. Make sure everyone nearby is okay with it. Use strobing headlights only off-road, at a show or while parked: on public roads they can blind or distract other drivers and are illegal in most places.</p>
   <form method="dialog">
     <button class="btn ghost" value="cancel">Cancel</button>
-    <button class="btn go" style="flex:1;min-height:44px;font-size:14px" value="ok" autofocus>I understand</button>
+    <button class="btn primary" value="ok" autofocus>I understand</button>
   </form>
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -320,6 +331,10 @@ const store = {
   set(k, v)  { try { localStorage.setItem('kvd.' + k, JSON.stringify(v)); } catch {} }
 };
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const withTimeout = (p, ms, onTimeout) => new Promise((res, rej) => {
+  const t = setTimeout(() => { try { onTimeout && onTimeout(); } catch {} rej(new Error('timed out')); }, ms);
+  p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+});
 
 /*PROTOCOL-START*/
 /* ================= bulb protocol ================= */
@@ -352,20 +367,23 @@ function colorPacket(brightPct, warmPct, swap) {
 /* ================= settings ================= */
 const DEFAULTS = {
   warmth: 0, brightness: 100, pulses: 3, onMs: 0.5, offMs: 0.5, gapMs: 0,
-  pattern: 'alternate', order: 'wy', writeMode: 'fast', afterStop: 'on', keepAwake: true, prefix: 'KLight'
+  pattern: 'alternate', order: 'wy', writeMode: 'fast', keepAwake: true, tapToPair: true, prefix: 'KLight'
 };
-const ENUMS = { pattern: ['alternate', 'together', 'left', 'right'], order: ['wy', 'yw'], writeMode: ['fast', 'safe'], afterStop: ['on', 'off'] };
+const ENUMS = { pattern: ['alternate', 'together', 'left', 'right'], order: ['wy', 'yw'], writeMode: ['fast', 'safe'] };
 const PRESET_KEYS = ['warmth', 'brightness', 'pulses', 'onMs', 'offMs', 'gapMs', 'pattern'];
 
-const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+const savedSettings = store.get('settings', {}) || {};
+const settings = {};
+for (const k in DEFAULTS) settings[k] = k in savedSettings ? savedSettings[k] : DEFAULTS[k];
 for (const k in ENUMS) if (!ENUMS[k].includes(settings[k])) settings[k] = DEFAULTS[k];
 if (typeof settings.prefix !== 'string') settings.prefix = DEFAULTS.prefix;
 settings.keepAwake = !!settings.keepAwake;
+settings.tapToPair = settings.tapToPair !== false;
 const save = debounce(() => store.set('settings', settings), 250);
 addEventListener('pagehide', () => store.set('settings', settings));
 
 /* ================= logging / feedback ================= */
-const statusEl = $('#status'), logEl = $('#log'), toastEl = $('#toast'), dockInfo = $('#dockInfo');
+const logEl = $('#log'), toastEl = $('#toast');
 const logBuf = [];
 function log(msg) {
   const t = new Date().toLocaleTimeString([], { hour12: false });
@@ -374,21 +392,23 @@ function log(msg) {
   logEl.textContent = logBuf.join('\n');
   logEl.scrollTop = logEl.scrollHeight;
 }
-function status(msg, kind) { statusEl.textContent = msg; statusEl.dataset.kind = kind || ''; log(msg); }
 let toastTimer;
 function toast(msg) {
   toastEl.textContent = msg; toastEl.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
 }
+const notify = msg => { log(msg); toast(msg); };
 
-/* ================= bulb links (one per bulb) =================
+/* ================= bulb links (one per headlight) =================
    Each link owns a FIFO write queue so writes never overlap (overlapping
    GATT writes get rejected by the browser) and none are silently lost.   */
 class Link {
   constructor() {
-    this.device = null; this.char = null; this.state = 'idle'; // idle | connecting | connected | lost
+    this.device = null; this.char = null;
+    this.state = 'idle';            // idle (nothing paired) | connecting | connected | lost
+    this.manual = false;            // true = user disconnected on purpose, don't auto-retry
     this.queue = []; this.inflight = false; this.waiters = [];
-    this.manual = false; this.tries = 0; this.lastErr = 0; this.onDrop = null;
+    this.tries = 0; this.attempt = 0; this.retryT = null; this.lastErr = 0; this.onDrop = null;
   }
   get name() { return (this.device && this.device.name) || 'Bulb'; }
   get connected() { return this.state === 'connected' && !!this.char; }
@@ -427,72 +447,171 @@ class Link {
     this.waiters = this.waiters.filter(w => { if (n <= w.max) { w.res(); return false; } return true; });
   }
   release() {
+    clearTimeout(this.retryT); this.attempt++;
     if (this.device) {
       if (this.onDrop) this.device.removeEventListener('gattserverdisconnected', this.onDrop);
       try { if (this.device.gatt && this.device.gatt.connected) this.device.gatt.disconnect(); } catch {}
     }
-    this.device = null; this.char = null; this.state = 'idle'; this.onDrop = null; this.queue.length = 0; this.settle();
+    this.device = null; this.char = null; this.state = 'idle'; this.manual = false; this.onDrop = null; this.queue.length = 0; this.settle();
   }
 }
 const slots = { left: new Link(), right: new Link() };
 const sideName = l => (l === slots.left ? 'Left' : 'Right');
 const connectedLinks = () => [slots.left, slots.right].filter(l => l.connected);
+const needsPairing = () => !!navigator.bluetooth && (!slots.left.device || !slots.right.device);
+
+function saveSides() {
+  const cur = store.get('sides', {}) || {};
+  for (const s of ['left', 'right']) { const d = slots[s].device; if (d) cur[s] = d.id; }
+  store.set('sides', cur);
+}
 
 /* ================= connection handling ================= */
-async function openGatt(link) {
-  const server = await link.device.gatt.connect();
-  const svc = await server.getPrimaryService(SERVICE);
-  const ch = await svc.getCharacteristic(CHAR);
-  await ch.writeValue(POWER_ON).catch(() => {});
-  link.char = ch; link.state = 'connected';
-}
-async function connect(side) {
-  const link = slots[side];
-  if (link.state === 'connecting') return;
-  if (!navigator.bluetooth) { toast('Web Bluetooth is not available in this browser'); return; }
-  const prefix = settings.prefix.trim();
-  let dev;
-  try {
-    status('Choose a bulb…');
-    dev = await navigator.bluetooth.requestDevice(prefix
-      ? { filters: [{ namePrefix: prefix }], optionalServices: [SERVICE] }
-      : { acceptAllDevices: true, optionalServices: [SERVICE] });
-  } catch (e) {
-    status(e && e.name === 'NotFoundError' ? 'No bulb selected.' : 'Bluetooth: ' + ((e && e.message) || e), e && e.name === 'NotFoundError' ? '' : 'warn');
-    return;
-  }
-  const other = slots[side === 'left' ? 'right' : 'left'];
-  if (other.device && other.device.id === dev.id && other.state !== 'idle') {
-    status('That bulb is already connected on the other side.', 'warn'); return;
-  }
+function bind(link, dev) {
   link.release();
-  link.device = dev; link.state = 'connecting'; link.manual = false; link.tries = 0;
+  link.device = dev; link.state = 'lost'; link.manual = false; link.tries = 0;
   link.onDrop = () => handleDrop(link);
   dev.addEventListener('gattserverdisconnected', link.onDrop);
-  render();
-  try { await openGatt(link); status(sideName(link) + ' connected: ' + link.name, 'ok'); }
-  catch (e) { link.char = null; link.state = 'lost'; status("Couldn't connect to " + link.name + ': ' + ((e && e.message) || e), 'warn'); }
+}
+async function openGatt(link, ms) {
+  const dev = link.device, attempt = ++link.attempt;
+  const run = (async () => {
+    const server = await dev.gatt.connect();
+    const svc = await server.getPrimaryService(SERVICE);
+    const ch = await svc.getCharacteristic(CHAR);
+    await ch.writeValue(POWER_ON).catch(() => {});
+    if (attempt !== link.attempt) throw new Error('superseded');
+    link.char = ch; link.state = 'connected';
+  })();
+  await withTimeout(run, ms, () => { link.attempt++; try { dev.gatt.disconnect(); } catch {} });
+}
+async function waitForAdvert(dev, ms) {
+  if (typeof dev.watchAdvertisements !== 'function') throw new Error('no advertisement scanning');
+  const ac = new AbortController();
+  await new Promise((resolve, reject) => {
+    const done = () => { clearTimeout(t); dev.removeEventListener('advertisementreceived', onAd); ac.abort(); };
+    const onAd = () => { done(); resolve(); };
+    const t = setTimeout(() => { done(); reject(new Error('not in range')); }, ms);
+    dev.addEventListener('advertisementreceived', onAd);
+    dev.watchAdvertisements({ signal: ac.signal }).catch(e => { done(); reject(e); });
+  });
+}
+async function reconnect(link, auto) {
+  if (!link.device || link.state === 'connected' || link.state === 'connecting') return;
+  clearTimeout(link.retryT);
+  link.state = 'connecting'; render();
+  try {
+    try { await openGatt(link, 8000); }
+    catch (e) {
+      if (!link.device || typeof link.device.watchAdvertisements !== 'function') throw e;
+      await waitForAdvert(link.device, 12000);          // wait until the bulb is heard, then connect
+      await openGatt(link, 10000);
+    }
+    link.tries = 0; saveSides();
+    notify(sideName(link) + ' headlight connected');
+  } catch (e) {
+    link.char = null; link.state = 'lost';
+    log(sideName(link) + ' not reachable (' + ((e && e.message) || e) + ')');
+    scheduleRetry(link);
+  }
   onLinksChanged();
+}
+function scheduleRetry(link) {
+  clearTimeout(link.retryT);
+  if (link.manual || !link.device) return;
+  const delay = Math.min(15000, 2000 * 2 ** Math.min(link.tries++, 3));      // 2, 4, 8, 15, 15 … seconds
+  link.retryT = setTimeout(() => { if (!document.hidden) reconnect(link, true); }, delay);
 }
 function handleDrop(link) {
   if (link.state === 'idle' || link.state === 'connecting') return;
   link.char = null; link.queue.length = 0; link.state = 'lost'; link.settle();
-  status(sideName(link) + ' bulb disconnected.', 'warn');
+  if (!link.manual) { notify(sideName(link) + ' headlight disconnected, reconnecting…'); link.tries = 0; scheduleRetry(link); }
   onLinksChanged();
-  if (!link.manual && link.tries < 2) setTimeout(() => reconnect(link, true), 1200 * (link.tries + 1));
 }
-async function reconnect(link, auto) {
-  if (!link.device || link.state === 'connected' || link.state === 'connecting') return;
-  link.tries++; link.state = 'connecting'; render();
-  try { await openGatt(link); link.tries = 0; status(sideName(link) + ' reconnected.', 'ok'); }
-  catch (e) {
-    link.char = null; link.state = 'lost';
-    status(auto ? 'Reconnect attempt failed (' + link.tries + '/2)…' : "Couldn't reach " + link.name + '. Is it powered on and in range?', 'warn');
-    if (auto && link.tries < 2) setTimeout(() => reconnect(link, true), 2500);
+
+/* automatic connection: reconnect to every headlight this browser already remembers */
+let autoDone = false, tapArmed = settings.tapToPair, pairing = false;
+async function autoConnect() {
+  if (!navigator.bluetooth) { autoDone = true; render(); return; }
+  if (typeof navigator.bluetooth.getDevices === 'function') {
+    try {
+      const prefix = settings.prefix.trim().toLowerCase();
+      const devs = (await navigator.bluetooth.getDevices()).filter(d => !prefix || (d.name || '').toLowerCase().startsWith(prefix));
+      const sides = store.get('sides', {}) || {};
+      const used = new Set(['left', 'right'].map(s => slots[s].device && slots[s].device.id).filter(Boolean));
+      for (const side of ['left', 'right']) {
+        const link = slots[side];
+        if (link.device) continue;
+        const other = sides[side === 'left' ? 'right' : 'left'];
+        const pick = devs.find(d => d.id === sides[side] && !used.has(d.id)) || devs.find(d => !used.has(d.id) && d.id !== other);
+        if (pick) { used.add(pick.id); bind(link, pick); }
+      }
+      log('Remembered headlights found: ' + devs.length);
+    } catch (e) { log('Could not list remembered headlights: ' + ((e && e.message) || e)); }
+  } else {
+    log('This browser cannot remember headlights, so pairing needs a tap each time.');
   }
+  autoDone = true; render();
+  let delay = 0;
+  for (const side of ['left', 'right']) {
+    const l = slots[side];
+    if (l.device && l.state === 'lost' && !l.manual) { setTimeout(() => reconnect(l, true), delay); delay += 400; }
+  }
+}
+
+/* manual pairing (needs a tap: the browser shows its own bulb picker) */
+async function pairSide(side) {
+  const link = slots[side];
+  if (!navigator.bluetooth) { toast('Web Bluetooth is not available in this browser'); return false; }
+  if (link.state === 'connecting' || pairing) return false;
+  pairing = true;
+  const prefix = settings.prefix.trim();
+  let dev;
+  try {
+    dev = await navigator.bluetooth.requestDevice(prefix
+      ? { filters: [{ namePrefix: prefix }], optionalServices: [SERVICE] }
+      : { acceptAllDevices: true, optionalServices: [SERVICE] });
+  } catch (e) {
+    pairing = false;
+    if (e && e.name === 'NotFoundError') log('Bulb picker closed without a choice.');
+    else notify('Bluetooth: ' + ((e && e.message) || e));
+    return false;
+  }
+  pairing = false;
+  const other = slots[side === 'left' ? 'right' : 'left'];
+  if (other.device && other.device.id === dev.id) { notify('That bulb is already used on the other side.'); return false; }
+  bind(link, dev); link.state = 'connecting'; render();
+  try {
+    await openGatt(link, 12000);
+    saveSides(); notify(sideName(link) + ' headlight connected: ' + link.name);
+    onLinksChanged(); return true;
+  } catch (e) {
+    link.char = null; link.state = 'lost'; scheduleRetry(link);
+    notify("Couldn't reach " + link.name + ', will keep trying.');
+    onLinksChanged(); return false;
+  }
+}
+async function pairNext() {
+  const side = !slots.left.device ? 'left' : !slots.right.device ? 'right' : null;
+  if (!side) return false;
+  const ok = await pairSide(side);
+  if (ok && (!slots.left.device || !slots.right.device)) {
+    tapArmed = settings.tapToPair;
+    toast('Tap anywhere to pick the ' + (!slots.left.device ? 'left' : 'right') + ' headlight');
+  }
+  render();
+  return ok;
+}
+async function forgetLink(link) {
+  const dev = link.device;
+  link.release();
+  try { if (dev && typeof dev.forget === 'function') await dev.forget(); } catch {}
+  const cur = store.get('sides', {}) || {};
+  for (const s of ['left', 'right']) if (cur[s] && dev && cur[s] === dev.id) delete cur[s];
+  store.set('sides', cur); tapArmed = false;
   onLinksChanged();
 }
-function swapBulbs() { [slots.left, slots.right] = [slots.right, slots.left]; render(); log('Swapped left and right.'); }
+function swapBulbs() { [slots.left, slots.right] = [slots.right, slots.left]; saveSides(); render(); log('Swapped left and right.'); }
 function onLinksChanged() { render(); syncWake(); }
 
 /* ================= screen wake lock ================= */
@@ -528,7 +647,7 @@ async function wait(ms) {
 }
 
 /* ================= light + strobe engine ================= */
-let lightOn = false, liveDirty = false, liveBusy = false;
+let liveDirty = false, liveBusy = false;
 const swapNow = () => settings.order === 'yw';
 
 async function sendTo(links, pkt) {
@@ -537,7 +656,7 @@ async function sendTo(links, pkt) {
   await Promise.all(links.map(l => l.idle(depth)));
 }
 
-// Live slider updates: always sends the latest values, never drops the final one.
+// Sends the current color + brightness. Always delivers the latest slider values, never drops the final one.
 async function pushLive() {
   if (strobe.running) return;
   liveDirty = true;
@@ -548,21 +667,9 @@ async function pushLive() {
       liveDirty = false;
       const links = connectedLinks();
       if (!links.length) break;
-      const pkt = colorPacket(settings.brightness, settings.warmth, swapNow());
-      await sendTo(links, pkt);
-      lightOn = settings.brightness > 0;
-      renderDock();
+      await sendTo(links, colorPacket(settings.brightness, settings.warmth, swapNow()));
     }
   } finally { liveBusy = false; }
-}
-async function applySolid(on) {
-  if (on && settings.brightness <= 0) { settings.brightness = 100; syncFields(); save(); paintHints(); }
-  const links = connectedLinks();
-  const pkt = on ? colorPacket(settings.brightness, settings.warmth, swapNow()) : OFF;
-  for (const l of links) l.push(pkt);
-  await Promise.all(links.map(l => l.idle(0)));
-  lightOn = on && links.length > 0;
-  renderDock();
 }
 
 async function runStrobe() {
@@ -585,7 +692,7 @@ async function runStrobe() {
       }
       if (!strobe.running) break;
     }
-    if (!any) { status('No connected bulb for this pattern, strobe stopped.', 'warn'); break; }
+    if (!any) { notify('No connected headlight for this pattern, strobe stopped.'); break; }
     if (s.gapMs > 0 && strobe.running) await sleepAbortable(s.gapMs); else await yieldMacro();
   }
 }
@@ -595,7 +702,7 @@ const warnDlg = $('#warnDlg');
 function confirmWarning() {
   if (store.get('warned', false)) return Promise.resolve(true);
   if (typeof warnDlg.showModal !== 'function') {
-    const ok = confirm('Flashing lights can trigger seizures in people with photosensitive epilepsy. Continue?');
+    const ok = confirm('Flashing lights can trigger seizures. Never strobe headlights on public roads. Continue?');
     if (ok) store.set('warned', true);
     return Promise.resolve(ok);
   }
@@ -612,19 +719,18 @@ function confirmWarning() {
 
 async function startStrobe() {
   if (strobe.running || strobe.stopP) return;
-  if (!connectedLinks().length) { toast('Connect a bulb first'); return; }
   if (!(await confirmWarning())) return;
-  if (strobe.running) return;
+  if (strobe.running || !connectedLinks().length) return;
   strobe.running = true; strobe.count = 0; strobe.t0 = performance.now();
   startStats(); render();
   log('Strobe started (' + settings.pattern + ').');
   strobe.done = runStrobe()
     .catch(e => log('Strobe error: ' + ((e && e.message) || e)))
-    .then(() => {                       // loop ended by itself (e.g. bulbs lost)
-      if (strobe.running) { strobe.running = false; stopStats(); applySolid(settings.afterStop !== 'off').then(render); render(); }
+    .then(() => {                       // loop ended by itself (e.g. headlights lost)
+      if (strobe.running) { strobe.running = false; stopStats(); pushLive(); render(); }
     });
 }
-function stopStrobe(forceOff) {
+function stopStrobe() {
   if (strobe.stopP) return strobe.stopP;
   if (!strobe.running) return Promise.resolve();
   strobe.running = false;
@@ -633,16 +739,25 @@ function stopStrobe(forceOff) {
   strobe.stopP = (async () => {
     await strobe.done;                  // the loop always finishes its pulse with OFF first
     stopStats();
-    await applySolid(!(forceOff || settings.afterStop === 'off'));
+    await pushLive();                   // then the light returns to your Color + Brightness
     strobe.stopP = null;
     log('Strobe stopped.');
     render();
   })();
   return strobe.stopP;
 }
-const toggleStrobe = () => (strobe.running ? stopStrobe() : startStrobe());
+function onStrobeClick() {
+  if (strobe.running) return stopStrobe();
+  if (!connectedLinks().length) {
+    toast('Headlights not connected yet');
+    if (needsPairing() && autoDone) pairNext();
+    return;
+  }
+  return startStrobe();
+}
 
 /* live stats */
+const strobeInfo = $('#strobeInfo');
 let statsTimer = null, lastCount = 0, lastT = 0;
 function startStats() { lastCount = 0; lastT = performance.now(); clearInterval(statsTimer); statsTimer = setInterval(updateStats, 500); updateStats(); }
 function stopStats() { clearInterval(statsTimer); statsTimer = null; }
@@ -650,45 +765,63 @@ function updateStats() {
   const now = performance.now(), dt = (now - lastT) / 1000, d = strobe.count - lastCount;
   lastCount = strobe.count; lastT = now;
   const rate = dt > 0 ? d / dt : 0;
-  if (rate <= 0) { dockInfo.textContent = 'Strobing…'; return; }
+  if (rate <= 0) { strobeInfo.textContent = 'Strobing…'; return; }
   const period = 1000 / rate, s = settings;
   const limited = s.gapMs === 0 && period > (s.onMs + s.offMs) * 1.5 + 1;
-  dockInfo.textContent = 'Strobing · ' + (rate < 10 ? rate.toFixed(1) : Math.round(rate)) + ' pulses/s · ' + period.toFixed(1) + ' ms each' + (limited ? ' · Bluetooth-limited' : '');
+  strobeInfo.textContent = (rate < 10 ? rate.toFixed(1) : Math.round(rate)) + ' flashes/s · ' + period.toFixed(1) + ' ms each' + (limited ? ' · Bluetooth-limited' : '');
 }
 
 /* ================= rendering ================= */
-const strobeBtn = $('#strobeBtn'), powerBtn = $('#powerBtn');
-const SUB = { idle: 'Tap Connect to pair', connecting: 'Connecting…', connected: 'Connected', lost: 'Connection lost' };
-function renderBulbs() {
+const strobeBtn = $('#strobeBtn'), chip = $('#linkChip'), chipText = $('#chipText');
+const STATE_TEXT = { idle: 'Not paired', connecting: 'Connecting…', connected: 'Connected', lost: 'Not connected' };
+function chipLabel() {
+  if (!navigator.bluetooth) return 'No Bluetooth';
+  const ls = [slots.left, slots.right];
+  if (ls.some(l => l.state === 'connecting')) return 'Connecting…';
+  if (!autoDone) return 'Looking for headlights…';
+  if (tapArmed && settings.tapToPair && needsPairing()) return 'Tap anywhere to connect';
+  if (ls.some(l => l.state === 'lost' && !l.manual)) return 'Reconnecting…';
+  return '';
+}
+function renderChip() {
+  for (const side of ['left', 'right']) $('.ld[data-side="' + side + '"]', chip).dataset.state = slots[side].state;
+  const txt = chipLabel();
+  chipText.textContent = txt; chipText.hidden = !txt;
+}
+function renderPop() {
   for (const side of ['left', 'right']) {
-    const link = slots[side], card = $('.bulb[data-side="' + side + '"]');
-    card.dataset.state = link.state;
-    $('.bulb-name', card).textContent = link.device ? link.name : 'Not connected';
-    $('.bulb-sub', card).textContent = SUB[link.state];
-    const main = $('.act-main', card), alt = $('.act-alt', card);
-    alt.hidden = true;
-    main.disabled = !navigator.bluetooth;
-    if (link.state === 'idle')            { main.textContent = 'Connect';    main.dataset.action = 'connect';    main.className = 'btn primary sm act-main'; }
-    else if (link.state === 'connecting') { main.textContent = 'Connecting…'; main.dataset.action = 'none';       main.className = 'btn ghost sm act-main'; main.disabled = true; }
-    else if (link.state === 'connected')  { main.textContent = 'Disconnect'; main.dataset.action = 'disconnect'; main.className = 'btn ghost sm act-main'; }
-    else                                  { main.textContent = 'Reconnect';  main.dataset.action = 'reconnect';  main.className = 'btn primary sm act-main'; alt.hidden = false; alt.textContent = 'Forget'; }
+    const link = slots[side], row = $('.bulb-row[data-side="' + side + '"]');
+    row.dataset.state = link.state;
+    $('.br-sub', row).textContent = link.device ? link.name + ' · ' + (link.state === 'lost' && link.manual ? 'Disconnected' : STATE_TEXT[link.state]) : STATE_TEXT.idle;
+    const main = $('.act-main', row), alt = $('.act-alt', row);
+    alt.hidden = !link.device;
+    alt.dataset.action = 'forget'; alt.textContent = 'Forget';
+    main.disabled = !navigator.bluetooth; main.className = 'btn sm primary act-main';
+    if (link.state === 'idle')            { main.textContent = 'Pick bulb';   main.dataset.action = 'pair'; }
+    else if (link.state === 'connecting') { main.textContent = 'Connecting'; main.dataset.action = 'none'; main.disabled = true; main.className = 'btn sm ghost act-main'; }
+    else if (link.state === 'connected')  { main.textContent = 'Disconnect'; main.dataset.action = 'disconnect'; main.className = 'btn sm ghost act-main'; }
+    else                                  { main.textContent = link.manual ? 'Connect' : 'Retry now'; main.dataset.action = 'retry'; }
   }
 }
-function renderDock() {
-  const n = connectedLinks().length, run = strobe.running;
-  strobeBtn.textContent = run ? '■ Stop strobe' : '▶ Start strobe';
-  strobeBtn.classList.toggle('active', run);
-  strobeBtn.disabled = !run && n === 0;
-  powerBtn.textContent = (run || lightOn) ? 'Light off' : 'Light on';
-  powerBtn.disabled = n === 0;
-  if (!run) dockInfo.textContent = n === 0 ? 'Connect a bulb to get started' : n + (n > 1 ? ' bulbs' : ' bulb') + ' ready';
+function renderStrobe() {
+  const run = strobe.running;
+  strobeBtn.setAttribute('aria-pressed', String(run));
+  $('.st-state', strobeBtn).textContent = run ? 'ON' : 'OFF';
+  strobeBtn.dataset.ready = String(connectedLinks().length > 0);
+  strobeInfo.hidden = !run;
 }
-function render() { renderBulbs(); renderDock(); }
+function render() { renderChip(); renderPop(); renderStrobe(); }
 
 /* ================= controls wiring ================= */
+const FMT = {
+  warmth:     v => v <= 0 ? 'White' : v >= 100 ? 'Yellow' : 'Yellow ' + v + '%',
+  brightness: v => v + '%',
+  offMs:      v => v.toFixed(2) + ' ms'
+};
 const fields = $$('.field').map(el => {
-  const range = $('input[type=range]', el), num = $('input[type=number]', el), stepStr = String(range.step || '1');
-  return { key: el.dataset.key, range, num, min: +range.min, max: +range.max, step: +stepStr, dec: (stepStr.split('.')[1] || '').length };
+  const range = $('input[type=range]', el), stepStr = String(range.step || '1');
+  return { key: el.dataset.key, range, num: $('input[type=number]', el), vt: $('.vt', el),
+    min: +range.min, max: +range.max, step: +stepStr, dec: (stepStr.split('.')[1] || '').length };
 });
 function setField(f, raw, from) {
   let v = Number(raw);
@@ -696,15 +829,18 @@ function setField(f, raw, from) {
   v = Number(clamp(Math.round(v / f.step) * f.step, f.min, f.max).toFixed(f.dec));
   settings[f.key] = v;
   if (from !== 'range') f.range.value = String(v);
-  f.num.value = v.toFixed(f.dec);
+  if (f.num) f.num.value = v.toFixed(f.dec);
+  if (f.vt && FMT[f.key]) f.vt.textContent = FMT[f.key](v);
   f.range.style.setProperty('--p', ((v - f.min) / (f.max - f.min)) * 100 + '%');
   if (from === 'range' || from === 'num') onChange(f.key);
 }
 const syncFields = () => fields.forEach(f => setField(f, settings[f.key], 'init'));
 fields.forEach(f => {
   f.range.addEventListener('input', () => setField(f, f.range.value, 'range'));
-  f.num.addEventListener('change', () => setField(f, f.num.value, 'num'));
-  f.num.addEventListener('focus', () => f.num.select());
+  if (f.num) {
+    f.num.addEventListener('change', () => setField(f, f.num.value, 'num'));
+    f.num.addEventListener('focus', () => f.num.select());
+  }
 });
 
 const segs = $$('.seg');
@@ -717,34 +853,52 @@ segs.forEach(seg => seg.addEventListener('click', e => {
 }));
 
 const PATTERN_HINT = {
-  alternate: 'Left bulb fires its burst, then the right bulb, over and over.',
-  together:  'Both bulbs fire at the same moment.',
-  left:      'Only the left bulb strobes.',
-  right:     'Only the right bulb strobes.'
+  alternate: 'Left headlight fires its burst, then the right one, over and over.',
+  together:  'Both headlights fire at the same moment.',
+  left:      'Only the left headlight strobes.',
+  right:     'Only the right headlight strobes.'
 };
-function paintHints() {
-  const b = settings.brightness, w = settings.warmth;
-  $('#chanHint').textContent = 'Output: White ' + Math.round(b) + '% · Yellow ' + Math.round(w * b / 100) + '%';
-  $('#patternHint').textContent = PATTERN_HINT[settings.pattern];
-}
+const paintHints = () => { $('#patternHint').textContent = PATTERN_HINT[settings.pattern]; };
 function onChange(key) {
   save(); paintHints();
   if (key === 'warmth' || key === 'brightness' || key === 'order') pushLive();
 }
 
-/* settings panel */
-const keepAwakeEl = $('#keepAwake'), prefixEl = $('#prefix');
+/* settings dropdown */
+const menu = $('#menu'), menuBtn = $('#menuBtn'), pop = $('#linkPop');
+function closeMenu() { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); }
+function closePop()  { pop.hidden = true; chip.setAttribute('aria-expanded', 'false'); }
+menuBtn.addEventListener('click', () => {
+  const open = menu.hidden; closePop();
+  menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+});
+chip.addEventListener('click', () => {
+  const open = pop.hidden; closeMenu();
+  pop.hidden = !open; chip.setAttribute('aria-expanded', String(open));
+});
+
+const keepAwakeEl = $('#keepAwake'), tapEl = $('#tapToPair'), prefixEl = $('#prefix');
 keepAwakeEl.addEventListener('change', () => { settings.keepAwake = keepAwakeEl.checked; save(); syncWake(); });
+tapEl.addEventListener('change', () => { settings.tapToPair = tapEl.checked; tapArmed = tapEl.checked; save(); renderChip(); });
 prefixEl.addEventListener('input', () => { settings.prefix = prefixEl.value; save(); });
 $('#resetBtn').addEventListener('click', () => {
   if (!confirm('Reset all settings to their defaults? Saved presets are kept.')) return;
   Object.assign(settings, DEFAULTS);
   syncFields(); paintSegs(); paintHints();
-  keepAwakeEl.checked = settings.keepAwake; prefixEl.value = settings.prefix;
-  save(); syncWake(); toast('Settings reset');
+  keepAwakeEl.checked = settings.keepAwake; tapEl.checked = settings.tapToPair; prefixEl.value = settings.prefix;
+  save(); syncWake(); pushLive(); toast('Settings reset');
 });
 $('#copyLog').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(logBuf.join('\n')); toast('Log copied'); } catch { toast("Couldn't copy the log"); }
+});
+
+/* strobe options popup */
+const sheet = $('#strobeSheet');
+$('#optionsBtn').addEventListener('click', () => { closeMenu(); closePop(); if (typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open', ''); });
+$('#sheetClose').addEventListener('click', () => sheet.close());
+sheet.addEventListener('click', e => {                 // tap on the dimmed backdrop closes it
+  const r = sheet.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) sheet.close();
 });
 
 /* presets */
@@ -755,15 +909,15 @@ function renderPresets() {
   presetList.replaceChildren();
   if (!presets.length) {
     const p = document.createElement('p'); p.className = 'hint';
-    p.textContent = 'No presets yet. Dial in a setup and save it below.';
+    p.textContent = 'No presets yet. Set things up, name it, and tap Save.';
     presetList.append(p); return;
   }
   presets.forEach((p, i) => {
-    const chip = document.createElement('div'); chip.className = 'chip';
+    const c = document.createElement('div'); c.className = 'chip';
     const load = document.createElement('button'); load.type = 'button'; load.textContent = p.name; load.dataset.load = i;
     const del = document.createElement('button'); del.type = 'button'; del.className = 'chip-del'; del.textContent = '×'; del.dataset.del = i;
     del.setAttribute('aria-label', 'Delete preset ' + p.name);
-    chip.append(load, del); presetList.append(chip);
+    c.append(load, del); presetList.append(c);
   });
 }
 presetList.addEventListener('click', e => {
@@ -772,8 +926,7 @@ presetList.addEventListener('click', e => {
     const p = presets[+b.dataset.load]; if (!p || !p.v) return;
     PRESET_KEYS.forEach(k => { if (k in p.v) settings[k] = p.v[k]; });
     if (!ENUMS.pattern.includes(settings.pattern)) settings.pattern = DEFAULTS.pattern;
-    syncFields(); paintSegs(); paintHints(); save();
-    if (lightOn) pushLive();
+    syncFields(); paintSegs(); paintHints(); save(); pushLive();
     toast('Loaded “' + p.name + '”');
   } else if (b.dataset.del != null) {
     const p = presets[+b.dataset.del]; presets.splice(+b.dataset.del, 1);
@@ -792,31 +945,51 @@ $('#presetForm').addEventListener('submit', e => {
   store.set('presets', presets); renderPresets(); input.value = ''; toast('Saved “' + name + '”');
 });
 
-/* bulb buttons, dock, swap */
-document.addEventListener('click', e => {
-  const b = e.target.closest('.bulb [data-action]'); if (!b) return;
-  const side = b.closest('.bulb').dataset.side, link = slots[side], a = b.dataset.action;
-  if (a === 'connect') connect(side);
-  else if (a === 'reconnect') { link.tries = 0; link.manual = false; reconnect(link, false); }
-  else if (a === 'disconnect') { link.manual = true; link.release(); status(sideName(link) + ' bulb disconnected.'); onLinksChanged(); }
+/* headlight popover buttons, swap, strobe */
+pop.addEventListener('click', e => {
+  const b = e.target.closest('[data-action]'); if (!b) return;
+  const row = b.closest('.bulb-row'), side = row.dataset.side, link = slots[side], a = b.dataset.action;
+  if (a === 'pair') pairSide(side);
+  else if (a === 'retry') { link.manual = false; link.tries = 0; reconnect(link, false); }
+  else if (a === 'disconnect') {
+    link.manual = true; clearTimeout(link.retryT); link.attempt++; tapArmed = false;
+    try { link.device.gatt.disconnect(); } catch {}
+    link.char = null; link.queue.length = 0; link.state = 'lost'; link.settle();
+    log(sideName(link) + ' disconnected by you.'); onLinksChanged();
+  }
+  else if (a === 'forget') forgetLink(link);
 });
 $('#swapBtn').addEventListener('click', swapBulbs);
-strobeBtn.addEventListener('click', toggleStrobe);
-powerBtn.addEventListener('click', () => { if (strobe.running) stopStrobe(true); else applySolid(!lightOn); });
+strobeBtn.addEventListener('click', onStrobeClick);
+
+/* global clicks: close popups; first tap opens the picker when a headlight still needs pairing */
+document.addEventListener('click', e => {
+  if (!e.target.closest('.menu-wrap')) closeMenu();
+  if (!e.target.closest('#linkChip, #linkPop')) closePop();
+  if (tapArmed && settings.tapToPair && autoDone && needsPairing() && !pairing &&
+      !e.target.closest('#linkChip, #linkPop, #strobeBtn, #menuBtn, .menu, dialog')) {
+    tapArmed = false; renderChip(); pairNext();
+  }
+});
 
 /* keyboard shortcuts */
 addEventListener('keydown', e => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest && e.target.closest('dialog')) return;
-  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); toggleStrobe(); }
-  else if (e.key === 'Escape') { if (strobe.running) stopStrobe(true); else applySolid(false); }
+  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); onStrobeClick(); }
+  else if (e.key === 'Escape') {
+    if (!menu.hidden) closeMenu(); else if (!pop.hidden) closePop(); else if (strobe.running) stopStrobe();
+  }
 });
 
-/* a hidden page gets throttled timers, which would wreck the strobe: stop it */
+/* a hidden page gets throttled timers, which would wreck the strobe: stop it; and look for headlights again when we're back */
 let stoppedByHide = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (strobe.running) { stoppedByHide = true; stopStrobe(); } }
-  else { if (stoppedByHide) { stoppedByHide = false; toast('Strobe stopped while the page was in the background'); } syncWake(); }
+  else {
+    if (stoppedByHide) { stoppedByHide = false; toast('Strobe stopped while the page was in the background'); }
+    syncWake(); autoConnect();
+  }
 });
 
 /* ================= init ================= */
@@ -824,13 +997,14 @@ document.addEventListener('visibilitychange', () => {
   const note = $('#unsupported');
   if (!window.isSecureContext) {
     note.hidden = false;
-    note.textContent = 'Web Bluetooth needs a secure page. Open this file directly in Chrome, or host it over HTTPS.';
+    note.textContent = 'Web Bluetooth needs a secure page. Open this app from its https:// address.';
   } else if (!navigator.bluetooth) {
     note.hidden = false;
     note.textContent = "This browser doesn't support Web Bluetooth. Use Chrome or Edge on Android, Windows, macOS or Linux. On iPhone or iPad, use the Bluefy browser.";
   }
-  keepAwakeEl.checked = settings.keepAwake; prefixEl.value = settings.prefix;
+  keepAwakeEl.checked = settings.keepAwake; tapEl.checked = settings.tapToPair; prefixEl.value = settings.prefix;
   syncFields(); paintSegs(); paintHints(); renderPresets(); render();
+  autoConnect();
 })();
 })();
 </script>
